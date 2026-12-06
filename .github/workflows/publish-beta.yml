@@ -66,15 +66,10 @@ jobs:
       - name: Check publish credentials
         env:
           NPM_TOKEN: ${{ secrets.NPM_REPO_PUBLISH_TOKEN }}
-          REPO_TOKEN: ${{ secrets.GITHUB_ACTIONS_TOKEN }}
         run: |
           set -euo pipefail
           if [ -z "${NPM_TOKEN}" ]; then
             echo "::error::Repository secret NPM_REPO_PUBLISH_TOKEN is not set."
-            exit 1
-          fi
-          if [ -z "${REPO_TOKEN}" ]; then
-            echo "::error::Repository secret GITHUB_ACTIONS_TOKEN is not set."
             exit 1
           fi
 
