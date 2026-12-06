@@ -152,7 +152,7 @@ jobs:
           printf 'registry=https://registry.npmjs.org/\n//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}\n' \
             > "${RUNNER_TEMP}/.npmrc"
           npm publish "./${TARBALL}" --tag beta --access public --userconfig "${RUNNER_TEMP}/.npmrc"
-          echo "- npm: \`minions-ai@${BETA_VERSION}\` (\`beta\` tag)" >> "${GITHUB_STEP_SUMMARY}"
+          echo "- npm: \`@siddharthm28/minions-ai@${BETA_VERSION}\` (\`beta\` tag)" >> "${GITHUB_STEP_SUMMARY}"
 
       # `--tag beta` deliberately leaves `latest` alone, so a package whose only published
       # versions are betas resolves to nothing on a plain install. Report that, and let a
