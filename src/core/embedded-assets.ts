@@ -6,7 +6,7 @@ import { dirname, join, resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import { unzipSync } from 'fflate';
 import { isPackaged, runtimeCacheDir } from './install-paths.js';
-import { moduleDir } from './module-path.js';
+import { moduleDir, moduleFile } from './module-path.js';
 
 export type AssetGroup = 'web' | 'examples' | 'swagger' | 'native' | 'copilot';
 
@@ -22,7 +22,14 @@ const HERE = moduleDir(import.meta.url);
 
 /** Package root: dist/core -> package, src/core -> checkout. */
 const PACKAGE_ROOT = resolve(HERE, '..', '..');
-const nodeRequire = createRequire(import.meta.url);
+
+/**
+ * Resolve a dependency from this module. `import.meta.url` is empty in the CJS bundle the
+ * executable is built from, so resolve from `moduleFile`, which falls back to __filename.
+ */
+function resolveDependency(specifier: string): string {
+  return createRequire(moduleFile(import.meta.url) || process.cwd()).resolve(specifier);
+}
 
 /**
  * Where a group lives outside a packaged executable: an npm install or a source checkout.
@@ -34,8 +41,8 @@ function devGroup(group: AssetGroup): string {
   switch (group) {
     case 'web': return join(PACKAGE_ROOT, 'dist', 'web');
     case 'examples': return join(PACKAGE_ROOT, 'examples');
-    case 'swagger': return join(dirname(nodeRequire.resolve('@fastify/swagger-ui')), 'static');
-    case 'native': return join(dirname(nodeRequire.resolve('better-sqlite3')), '..', 'prebuilds', `${PLATFORM}.node`);
+    case 'swagger': return join(dirname(resolveDependency('@fastify/swagger-ui')), 'static');
+    case 'native': return join(dirname(resolveDependency('better-sqlite3')), '..', 'prebuilds', `${PLATFORM}.node`);
     case 'copilot': return join(PACKAGE_ROOT, 'node_modules', `@github/copilot-sdk-${PLATFORM}`);
   }
 }
