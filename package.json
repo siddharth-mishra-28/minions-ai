@@ -13,7 +13,8 @@
   },
   "type": "module",
   "bin": {
-    "minions-ai": "./dist/cli.js"
+    "minions-ai": "./dist/cli.js",
+    "minions-assembler": "./dist/cli.js"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json && npm run build:web",

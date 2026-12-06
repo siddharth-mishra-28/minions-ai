@@ -31,7 +31,7 @@ import { ChatEngine } from './execution/chat-engine.js';
 import { RetentionService } from './execution/retention.js';
 import type { McpServerConfig } from './mcp/mcp.js';
 import { dirname, join, resolve } from 'node:path';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { ensureAssets } from './core/embedded-assets.js';
 import { defaultDbPath } from './core/install-paths.js';
 import { openMemoryStore } from './memory/sqlite-store.js';
@@ -119,9 +119,13 @@ export async function buildServer(dbPath = defaultDbPath(), opts: { teamExecutor
   });
   let swaggerRoot: string | undefined;
   try { swaggerRoot = ensureAssets('swagger'); } catch { /* optional docs assets */ }
+  if (swaggerRoot && !existsSync(swaggerRoot)) swaggerRoot = undefined;
+  // The logo is decoration: a missing file must not abort startup. Without the guard a
+  // wrongly resolved asset directory turned `serve` into an ENOENT crash.
+  const swaggerLogo = swaggerRoot ? join(swaggerRoot, 'logo.svg') : undefined;
   await app.register(swaggerUi, {
     routePrefix: '/docs',
-    ...(swaggerRoot ? { baseDir: swaggerRoot, logo: { type: 'image/svg+xml', content: readFileSync(join(swaggerRoot, 'logo.svg')) } } : {}),
+    ...(swaggerRoot ? { baseDir: swaggerRoot, ...(swaggerLogo && existsSync(swaggerLogo) ? { logo: { type: 'image/svg+xml', content: readFileSync(swaggerLogo) } } : {}) } : {}),
   });
 
   // The memory store is a second connection to the same file; closing the app

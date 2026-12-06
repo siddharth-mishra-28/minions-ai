@@ -3,6 +3,7 @@ import {
   chmodSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync,
 } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
+import { createRequire } from 'node:module';
 import { unzipSync } from 'fflate';
 import { isPackaged, runtimeCacheDir } from './install-paths.js';
 import { moduleDir } from './module-path.js';
@@ -19,14 +20,23 @@ const resolved = new Map<AssetGroup, string>();
 const PLATFORM = `${process.platform}-${process.arch}`;
 const HERE = moduleDir(import.meta.url);
 
-/** Where a group lives in a source checkout (no embedded archive). */
+/** Package root: dist/core -> package, src/core -> checkout. */
+const PACKAGE_ROOT = resolve(HERE, '..', '..');
+const nodeRequire = createRequire(import.meta.url);
+
+/**
+ * Where a group lives outside a packaged executable: an npm install or a source checkout.
+ * Dependencies are resolved through Node instead of being joined onto the current working
+ * directory — a globally installed CLI runs in the user's folder, where there is no
+ * `node_modules`, so the missing swagger-ui assets used to crash `serve` at startup.
+ */
 function devGroup(group: AssetGroup): string {
   switch (group) {
-    case 'web': return resolve('dist', 'web');
-    case 'examples': return resolve('examples');
-    case 'swagger': return resolve('node_modules', '@fastify', 'swagger-ui', 'static');
-    case 'native': return resolve('node_modules', 'better-sqlite3', 'prebuilds', `${PLATFORM}.node`);
-    case 'copilot': return resolve('node_modules', `@github/copilot-sdk-${PLATFORM}`);
+    case 'web': return join(PACKAGE_ROOT, 'dist', 'web');
+    case 'examples': return join(PACKAGE_ROOT, 'examples');
+    case 'swagger': return join(dirname(nodeRequire.resolve('@fastify/swagger-ui')), 'static');
+    case 'native': return join(dirname(nodeRequire.resolve('better-sqlite3')), '..', 'prebuilds', `${PLATFORM}.node`);
+    case 'copilot': return join(PACKAGE_ROOT, 'node_modules', `@github/copilot-sdk-${PLATFORM}`);
   }
 }
 
