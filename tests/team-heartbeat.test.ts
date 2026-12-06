@@ -11,7 +11,7 @@ import { tempWorkspace } from './team-fixtures.js';
 /**
  * Liveness contract for team runs: the executing engine beats `heartbeat_at` while a
  * run is really in flight, so a booting server's stale-run recovery can tell a run
- * that crashed from one another process (e.g. `minions-assembler team run`) is still
+ * that crashed from one another process (e.g. `minions-ai team run`) is still
  * executing. Stealing the latter used to kill live runs mid-node.
  */
 const cleanups: string[] = [];

@@ -54,7 +54,7 @@ afterAll(() => {
   try { rmSync(base, { recursive: true, force: true }); } catch { /* windows fs lag */ }
 });
 
-describe('minions-assembler team — validate', () => {
+describe('minions-ai team — validate', () => {
   it('0 for a valid definition that resolves its agent pins', () => {
     const def = teamJson(seedAgents(['analyst', 'developer', 'qa']));
     const r = cli('team', 'validate', '--definition', write('ok.team.json', def), '--db', dbPath);
@@ -77,7 +77,7 @@ describe('minions-assembler team — validate', () => {
   });
 });
 
-describe('minions-assembler team — publish / list / show', () => {
+describe('minions-ai team — publish / list / show', () => {
   it('publishes an immutable version, then lists and shows the team', () => {
     const published = cli('team', 'publish', '--definition', join(base, 'ok.team.json'), '--db', dbPath);
     expect(published.status, published.err).toBe(0);
@@ -107,7 +107,7 @@ describe('minions-assembler team — publish / list / show', () => {
   });
 });
 
-describe('minions-assembler team — run inspection', () => {
+describe('minions-ai team — run inspection', () => {
   it('2 for unknown runs, and exports an existing run bundle to disk', () => {
     expect(cli('team', 'status', 'team_missing', '--db', dbPath).status).toBe(2);
     expect(cli('team', 'export', 'team_missing', '--db', dbPath).status).toBe(2);

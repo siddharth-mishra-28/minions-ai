@@ -12,7 +12,7 @@ import { validateTeam } from '../src/systems/validate.js';
  * ALL agent definitions) so the samples run out of the box.
  *
  * The shipped set is deliberately minimal — one base agent and one sample agent team —
- * because both are registered and published by `minions-assembler init`.
+ * because both are registered and published by `minions-ai init`.
  */
 const EXAMPLES_DIR = fileURLToPath(new URL('../examples/', import.meta.url));
 

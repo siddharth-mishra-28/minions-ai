@@ -1,5 +1,5 @@
 {
-  "name": "minions-assembler",
+  "name": "minions-ai",
   "version": "1.0.0",
   "description": "Minions-ai — a fully configurable software factory of custom AI agent teams. One self-contained executable per OS with a React cockpit, REST API, CLI and A2A, SQLite audit, live progress and self-improving memory.",
   "author": "Minions-ai contributors",
@@ -14,7 +14,7 @@
   "type": "module",
   "bin": {
     "minions-ai": "./dist/cli.js",
-    "minions-assembler": "./dist/cli.js"
+    "minions-ai": "./dist/cli.js"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json && npm run build:web",

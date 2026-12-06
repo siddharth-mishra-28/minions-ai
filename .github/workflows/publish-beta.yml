@@ -5,12 +5,12 @@
 # public repository (https://github.com/siddharth-mishra-28/minions-ai).
 #
 # Every publish uses `--tag beta`. While the package has no stable release, `latest` follows
-# the newest beta, so a plain `npm install -g minions-assembler` is never a stale build (or
+# the newest beta, so a plain `npm install -g minions-ai` is never a stale build (or
 # one that cannot start). Once a stable version is published, `latest` is left alone and this
 # build is opt-in through `@beta`.
 #
 # Required repository secret (Settings -> Secrets and variables -> Actions):
-#   NPM_REPO_PUBLISH_TOKEN  npm token allowed to publish `minions-assembler`
+#   NPM_REPO_PUBLISH_TOKEN  npm token allowed to publish `minions-ai`
 #
 # The tag and prerelease are created with the workflow's own GITHUB_TOKEN, so no second
 # secret is needed; a GITHUB_ACTIONS_TOKEN secret takes precedence when one is present.
@@ -152,7 +152,7 @@ jobs:
           printf 'registry=https://registry.npmjs.org/\n//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}\n' \
             > "${RUNNER_TEMP}/.npmrc"
           npm publish "./${TARBALL}" --tag beta --access public --userconfig "${RUNNER_TEMP}/.npmrc"
-          echo "- npm: \`minions-assembler@${BETA_VERSION}\` (\`beta\` tag)" >> "${GITHUB_STEP_SUMMARY}"
+          echo "- npm: \`minions-ai@${BETA_VERSION}\` (\`beta\` tag)" >> "${GITHUB_STEP_SUMMARY}"
 
       # `--tag beta` deliberately leaves `latest` alone, so a package whose only published
       # versions are betas resolves to nothing on a plain install. Report that, and let a
@@ -200,10 +200,10 @@ jobs:
             "Beta build of \`${BETA_VERSION}\`, cut from \`${GITHUB_SHA::7}\` on \`${GITHUB_REF_NAME}\`." \
             '' \
             '```bash' \
-            "npm install -g minions-assembler@${BETA_VERSION}" \
+            "npm install -g minions-ai@${BETA_VERSION}" \
             '```' \
             '' \
-            'The moving beta tag also resolves here: `npm install -g minions-assembler@beta`.')"
+            'The moving beta tag also resolves here: `npm install -g minions-ai@beta`.')"
           if gh release view "${tag}" >/dev/null 2>&1; then
             gh release upload "${tag}" "${TARBALL}" --clobber
           else

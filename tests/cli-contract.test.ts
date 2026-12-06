@@ -51,7 +51,7 @@ beforeAll(() => {
   expect(useDist || existsSync(join(root, 'node_modules', '.bin', 'tsx')) || true).toBe(true);
 });
 
-describe('minions-assembler validate — exit-code contract', () => {
+describe('minions-ai validate — exit-code contract', () => {
   it('0 for a valid agent definition', () => {
     const p = writeDef('ok.json', stubDef('cli-ok', 'https://unit-test.invalid/v1'));
     const r = cli('validate', '--agentDefinition', p);
@@ -82,7 +82,7 @@ describe('minions-assembler validate — exit-code contract', () => {
   });
 });
 
-describe('minions-assembler run — exit-code contract', () => {
+describe('minions-ai run — exit-code contract', () => {
   it('2 for a schema violation before any run starts', () => {
     const p = writeDef('run-bad.json', JSON.stringify({ schemaVersion: '1.0' }));
     const r = cli('run', '--agentDefinition', p, '--db', dbPath);
