@@ -4,11 +4,10 @@
 # exact tarball to npm behind the `beta` dist-tag, then attaches it to a prerelease in the
 # public repository (https://github.com/siddharth-mishra-28/minions-ai).
 #
-# Every publish uses `--tag beta`, so `npm install -g minions-assembler` keeps resolving to
-# the last promoted release and this build is opt-in through `@beta`. The one exception is
-# the first publish of a package that has no stable version yet: there `latest` would stay
-# unset and plain installs would resolve to nothing, so `promote_latest` can move it onto
-# the beta deliberately.
+# Every publish uses `--tag beta`. While the package has no stable release, `latest` follows
+# the newest beta, so a plain `npm install -g minions-assembler` is never a stale build (or
+# one that cannot start). Once a stable version is published, `latest` is left alone and this
+# build is opt-in through `@beta`.
 #
 # Required repository secret (Settings -> Secrets and variables -> Actions):
 #   NPM_REPO_PUBLISH_TOKEN  npm token allowed to publish `minions-assembler`
@@ -25,11 +24,6 @@ on:
         description: 'Version the beta is cut from, for example 1.1.0 (blank: package.json)'
         required: false
         default: ''
-      promote_latest:
-        description: 'Also point `latest` at this beta, only when no stable version is published'
-        type: boolean
-        required: false
-        default: false
   push:
     branches: [main]
 
@@ -166,7 +160,6 @@ jobs:
       - name: Report the dist-tags
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_REPO_PUBLISH_TOKEN }}
-          PROMOTE_LATEST: ${{ inputs.promote_latest }}
           BETA_VERSION: ${{ steps.version.outputs.version }}
         run: |
           set -euo pipefail
@@ -183,14 +176,15 @@ jobs:
             sleep 10
           done
           latest="$(npm view "${name}" dist-tags.latest 2>/dev/null || true)"
-          if [ -z "${latest}" ] && [ "${PROMOTE_LATEST}" = "true" ]; then
+          # No stable release exists yet, so `latest` is unset or still a prerelease. Keep it on
+          # the newest beta: `npm install -g <name>` follows `latest`, and a stale beta is a build
+          # users cannot run. A stable `latest` is never overwritten by a beta.
+          if [ -z "${latest}" ] || [ "${latest#*-}" != "${latest}" ]; then
             npm dist-tag add "${name}@${BETA_VERSION}" latest --userconfig "${RUNNER_TEMP}/.npmrc"
             latest="${BETA_VERSION}"
-            echo "- npm: \`latest\` -> \`${BETA_VERSION}\` (first publish, no stable version existed)" >> "${GITHUB_STEP_SUMMARY}"
-          elif [ -z "${latest}" ]; then
-            echo "::notice::\`latest\` is unset; install this build with \`npm install -g ${name}@beta\` or re-run with promote_latest enabled."
-          elif [ "${PROMOTE_LATEST}" = "true" ]; then
-            echo "::warning::\`latest\` already points at ${latest}; left unchanged."
+            echo "- npm: \`latest\` -> \`${BETA_VERSION}\` (no stable release published yet)" >> "${GITHUB_STEP_SUMMARY}"
+          else
+            echo "::notice::\`latest\` is the stable ${latest}; install this build with \`npm install -g ${name}@${BETA_VERSION}\`."
           fi
           echo "- npm dist-tags: \`latest\` ${latest:-<unset>}, \`beta\` ${BETA_VERSION}" >> "${GITHUB_STEP_SUMMARY}"
 
