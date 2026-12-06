@@ -13,7 +13,7 @@
 
 Minions-ai is a local-first delivery platform for teams of AI agents. Every role, model, tool, permission, memory scope and workflow is yours to define. The shipped **Software Delivery Team** is a working template, not a fixed pipeline: requirements, architecture, implementation and independent QA are five editable agents connected by a workflow you control. Each run records its evidence, and agents accumulate episodes, lessons and feedback so the next delivery starts further ahead.
 
-The whole platform ships as **one self-contained executable per operating system** for Windows, macOS and Linux — with a React cockpit, REST API, CLI and A2A surface around the same execution engine. Bring your own model provider; keys stay in a local encrypted vault.
+The whole platform ships as **one self-contained executable per operating system** for Windows, macOS and Linux, or as one npm package (`npm install -g @siddharthm28/minions-ai`) — with a React cockpit, REST API, CLI and A2A surface around the same execution engine. Bring your own model provider; keys stay in a local encrypted vault.
 
 ![A Minions-ai team run](docs/media/team-run.gif)
 
@@ -27,7 +27,22 @@ The whole platform ships as **one self-contained executable per operating system
 - **Improve with every delivery.** Episodic memory, learned lessons and feedback are recalled into later runs, so the team compounds experience instead of starting cold.
 - **Connect the rest of your stack.** MCP servers extend tools; A2A lets other agents drive a published team; the REST API and CLI expose the same run record.
 
-## Download and run
+## Install and run
+
+### Install from npm
+
+Any OS with **Node.js 22.12 or newer**. The npm package is the same engine and the same `minions-ai` command as the executables, and it uses the same data directory.
+
+```bash
+npm install -g @siddharthm28/minions-ai   # install (or upgrade) to the newest build
+minions-ai init                           # provider, key, starter agents and team
+minions-ai ui                             # cockpit + API, opens your browser
+minions-ai serve --port 3100              # headless cockpit + REST, Swagger docs on /docs
+```
+
+`latest` currently follows the newest beta, so a plain install is already up to date; pin one build with `@1.0.1-beta.8`, or follow the channel explicitly with `@beta`. The global install adds the `minions-ai` command only.
+
+### Download a single-file executable
 
 Pick the executable for your operating system. Each download is a single file; the native SQLite addon and the Copilot runtime are embedded and extracted once to a versioned cache on first use.
 
@@ -358,7 +373,7 @@ Full model and reporting process: [`SECURITY.md`](SECURITY.md).
 
 ## Upgrading and uninstalling
 
-Replace the executable with the newer release; your data directory and cache remain. The cache is keyed by version, so old runtime files can be removed safely after an upgrade. To uninstall, delete the executable. To remove all state, delete the platform data directory and cache directory listed above.
+With npm, `npm install -g @siddharthm28/minions-ai` upgrades in place and `npm uninstall -g @siddharthm28/minions-ai` removes the command. Otherwise replace the executable with the newer release; your data directory and cache remain. The cache is keyed by version, so old runtime files can be removed safely after an upgrade. To uninstall, delete the executable. To remove all state, delete the platform data directory and cache directory listed above.
 
 ## Build from source
 
