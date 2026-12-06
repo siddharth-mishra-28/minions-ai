@@ -371,7 +371,7 @@ export async function postinstallInit(): Promise<void> {
     // Installing the package inside its own checkout is development, not first-run.
     try {
       const pkg = JSON.parse(readFileSync(resolve(initCwd, 'package.json'), 'utf8')) as { name?: string };
-      if (pkg.name === 'minions-ai') return;
+      if (pkg.name === '@siddharthm28/minions-ai') return;
     } catch { /* no package.json at INIT_CWD; still a valid project folder */ }
     const dbPath = resolve(initCwd, 'data', 'minion.db');
     if (existsSync(dbPath)) {

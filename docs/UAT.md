@@ -123,14 +123,14 @@ npm run test:web
 
 # 2. Build one artifact (prepack rebuilds dist/ and dist/web automatically)
 npm run build
-npm pack                      # -> minions-ai-1.0.0.tgz
+npm pack                      # -> siddharthm28-minions-ai-1.0.0.tgz
 
 # 3. Inspect exactly what will be published
 npm pack --dry-run
-tar -tzf minions-ai-1.0.0.tgz | grep -E 'dist/web/index.html|examples/'
+tar -tzf siddharthm28-minions-ai-1.0.0.tgz | grep -E 'dist/web/index.html|examples/'
 
 # 4. Install the built artifact and use it as a customer would
-npm install -g ./minions-ai-1.0.0.tgz
+npm install -g ./siddharthm28-minions-ai-1.0.0.tgz
 minions-ai --version
 minions-ai init            # provider + key, then the base agent and sample team
 minions-ai serve --port 3100

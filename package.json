@@ -1,5 +1,5 @@
 {
-  "name": "minions-ai",
+  "name": "@siddharthm28/minions-ai",
   "version": "1.0.0",
   "description": "Minions-ai — a fully configurable software factory of custom AI agent teams. One self-contained executable per OS with a React cockpit, REST API, CLI and A2A, SQLite audit, live progress and self-improving memory.",
   "author": "Minions-ai contributors",
