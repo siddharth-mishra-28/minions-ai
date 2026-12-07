@@ -1,21 +1,24 @@
-# Minions Assembler — beta release stage.
+# Minions Assembler — npm release stage.
 #
-# Verifies the tree, stamps a beta version, packs the one npm artifact and publishes that
-# exact tarball to npm behind the `beta` dist-tag, then attaches it to a prerelease in the
-# public repository (https://github.com/siddharth-mishra-28/minions-ai).
+# Verifies the tree, stamps a version, packs the one npm artifact and publishes that exact
+# tarball to npm, then attaches it to a release in the public repository
+# (https://github.com/siddharth-mishra-28/minions-ai).
 #
-# Every publish uses `--tag beta`. While the package has no stable release, `latest` follows
-# the newest beta, so a plain `npm install -g @siddharthm28/minions-ai` is never a stale build (or
-# one that cannot start). Once a stable version is published, `latest` is left alone and this
-# build is opt-in through `@beta`.
+# Every push publishes with `--tag beta`. While the package has no stable release, `latest`
+# follows the newest beta, so a plain `npm install -g @siddharthm28/minions-ai` is never a stale
+# build (or one that cannot start). Once a stable version is published, `latest` is left alone
+# and beta builds are opt-in through `@beta`.
+#
+# Dispatching this workflow with `channel: stable` publishes the version declared in package.json
+# to `latest` instead, which is how a release reaches a plain `npm install`.
 #
 # Required repository secret (Settings -> Secrets and variables -> Actions):
 #   NPM_REPO_PUBLISH_TOKEN  npm token allowed to publish `@siddharthm28/minions-ai`
 #
-# The tag and prerelease are created with the workflow's own GITHUB_TOKEN, so no second
+# The tag and release are created with the workflow's own GITHUB_TOKEN, so no second
 # secret is needed; a GITHUB_ACTIONS_TOKEN secret takes precedence when one is present.
 
-name: Publish beta
+name: Publish to npm
 
 on:
   workflow_dispatch:
@@ -24,6 +27,14 @@ on:
         description: 'Version the beta is cut from, for example 1.1.0 (blank: package.json)'
         required: false
         default: ''
+      channel:
+        description: 'Publish a beta build (default) or the stable release that moves latest'
+        type: choice
+        options:
+          - beta
+          - stable
+        required: false
+        default: beta
   push:
     branches: [main]
 
@@ -39,7 +50,7 @@ env:
 
 jobs:
   beta:
-    name: Publish beta
+    name: Publish to npm
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -73,7 +84,7 @@ jobs:
           npm ci --no-audit --no-fund
           npm --prefix web ci --no-audit --no-fund
 
-      # Same gate the release checklist uses: a beta that fails the suite is not published.
+      # Same gate the release checklist uses: a build that fails the suite is not published.
       - name: Verify
         run: |
           set -euo pipefail
@@ -82,21 +93,41 @@ jobs:
           npm test
           npm run test:web
 
-      - name: Derive the beta version
+      - name: Derive the version to publish
         id: version
         env:
           BASE_VERSION: ${{ inputs.base_version }}
+          CHANNEL: ${{ inputs.channel || 'beta' }}
         run: |
           set -euo pipefail
           name="$(node -p "require('./package.json').name")"
-          version="$(node scripts/beta-version.mjs)"
-          # A re-run of the same workflow run reuses its run number, so if that exact beta
-          # already exists on the registry publish the retry as <version>.<attempt>.
-          if npm view "${name}@${version}" version >/dev/null 2>&1; then
-            version="$(node scripts/beta-version.mjs '' "${GITHUB_RUN_NUMBER}" "${GITHUB_RUN_ATTEMPT}")"
+          if [ "${CHANNEL}" = "stable" ]; then
+            # A stable release publishes the version the tree declares, so the repository and the
+            # registry never disagree about what is current.
+            version="$(node -p "require('./package.json').version")"
+            case "${version}" in
+              *-*)
+                echo "::error::package.json declares the prerelease ${version}; set a release version before publishing stable."
+                exit 1
+                ;;
+            esac
+            if npm view "${name}@${version}" version >/dev/null 2>&1; then
+              echo "::error::${name}@${version} is already published; bump package.json to release again."
+              exit 1
+            fi
+            tag="latest"
+          else
+            version="$(node scripts/beta-version.mjs)"
+            # A re-run of the same workflow run reuses its run number, so if that exact beta
+            # already exists on the registry publish the retry as <version>.<attempt>.
+            if npm view "${name}@${version}" version >/dev/null 2>&1; then
+              version="$(node scripts/beta-version.mjs '' "${GITHUB_RUN_NUMBER}" "${GITHUB_RUN_ATTEMPT}")"
+            fi
+            tag="beta"
           fi
           echo "version=${version}" >> "${GITHUB_OUTPUT}"
-          echo "Beta version: ${version}"
+          echo "dist_tag=${tag}" >> "${GITHUB_OUTPUT}"
+          echo "Publishing ${version} with the ${tag} tag"
 
       - name: Stamp the version
         env:
@@ -104,7 +135,7 @@ jobs:
         run: npm version "${BETA_VERSION}" --no-git-tag-version --allow-same-version
 
       # A tarball is published rather than the working directory: prepack builds it once,
-      # and that same file is what npm receives and the prerelease attaches.
+      # and that same file is what npm receives and the release attaches.
       - name: Build the artifact
         id: pack
         run: |
@@ -135,29 +166,31 @@ jobs:
               exit 1
             fi
           done
-          if printf '%s\n' "${listing}" | grep -qE '^package/(src/|web/src/|tests/|site/)'; then
+          if printf '%s\n' "${listing}" | grep -qE '^(package/(src/|web/src/|tests/|site/))'; then
             echo "::error::source files leaked into the artifact"
             exit 1
           fi
 
-      - name: Publish to npm (beta tag)
+      - name: Publish to npm
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_REPO_PUBLISH_TOKEN }}
           TARBALL: ${{ steps.pack.outputs.tarball }}
           BETA_VERSION: ${{ steps.version.outputs.version }}
+          DIST_TAG: ${{ steps.version.outputs.dist_tag }}
         run: |
           set -euo pipefail
           # The token stays in the environment; .npmrc only references it, so it is never
           # written to the log, the artifact or the repository.
           printf 'registry=https://registry.npmjs.org/\n//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}\n' \
             > "${RUNNER_TEMP}/.npmrc"
-          npm publish "./${TARBALL}" --tag beta --access public --userconfig "${RUNNER_TEMP}/.npmrc"
-          echo "- npm: \`@siddharthm28/minions-ai@${BETA_VERSION}\` (\`beta\` tag)" >> "${GITHUB_STEP_SUMMARY}"
+          npm publish "./${TARBALL}" --tag "${DIST_TAG}" --access public --userconfig "${RUNNER_TEMP}/.npmrc"
+          echo "- npm: \`@siddharthm28/minions-ai@${BETA_VERSION}\` (\`${DIST_TAG}\` tag)" >> "${GITHUB_STEP_SUMMARY}"
 
-      # `--tag beta` deliberately leaves `latest` alone, so a package whose only published
-      # versions are betas resolves to nothing on a plain install. Report that, and let a
-      # first release opt in to `latest` instead of discovering it from a failed install.
+      # A beta is published with `--tag beta`, which deliberately leaves `latest` alone, so a
+      # package whose only published versions are betas can resolve to nothing on a plain
+      # install. Keep `latest` on the newest beta until a stable release claims it.
       - name: Report the dist-tags
+        if: steps.version.outputs.dist_tag == 'beta'
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_REPO_PUBLISH_TOKEN }}
           BETA_VERSION: ${{ steps.version.outputs.version }}
@@ -188,31 +221,48 @@ jobs:
           fi
           echo "- npm dist-tags: \`latest\` ${latest:-<unset>}, \`beta\` ${BETA_VERSION}" >> "${GITHUB_STEP_SUMMARY}"
 
-      - name: Publish the GitHub prerelease
+      - name: Publish the GitHub release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_ACTIONS_TOKEN || secrets.GITHUB_TOKEN }}
           TARBALL: ${{ steps.pack.outputs.tarball }}
           BETA_VERSION: ${{ steps.version.outputs.version }}
+          DIST_TAG: ${{ steps.version.outputs.dist_tag }}
         run: |
           set -euo pipefail
           tag="v${BETA_VERSION}"
-          notes="$(printf '%s\n' \
-            "Beta build of \`${BETA_VERSION}\`, cut from \`${GITHUB_SHA::7}\` on \`${GITHUB_REF_NAME}\`." \
-            '' \
-            'Minor improvements.' \
-            '' \
-            '```bash' \
-            "npm install -g @siddharthm28/minions-ai@${BETA_VERSION}" \
-            '```' \
-            '' \
-            'The moving beta tag also resolves here: `npm install -g @siddharthm28/minions-ai@beta`.')"
+          flags=()
+          if [ "${DIST_TAG}" = "stable" ]; then
+            title="Minions Assembler ${BETA_VERSION}"
+            notes="$(printf '%s\n' \
+              "Release \`${BETA_VERSION}\`, cut from \`${GITHUB_SHA::7}\` on \`${GITHUB_REF_NAME}\`." \
+              '' \
+              'Minor improvements.' \
+              '' \
+              '```bash' \
+              'npm install -g @siddharthm28/minions-ai' \
+              '```' \
+              '' \
+              'A plain install follows `latest`, so it resolves to this release.')"
+          else
+            title="Minions Assembler ${BETA_VERSION} (beta)"
+            flags=(--prerelease)
+            notes="$(printf '%s\n' \
+              "Beta build of \`${BETA_VERSION}\`, cut from \`${GITHUB_SHA::7}\` on \`${GITHUB_REF_NAME}\`." \
+              '' \
+              'Minor improvements.' \
+              '' \
+              '```bash' \
+              "npm install -g @siddharthm28/minions-ai@${BETA_VERSION}" \
+              '```' \
+              '' \
+              'The moving beta tag also resolves here: `npm install -g @siddharthm28/minions-ai@beta`.')"
+          fi
           if gh release view "${tag}" >/dev/null 2>&1; then
             gh release upload "${tag}" "${TARBALL}" --clobber
           else
-            gh release create "${tag}" "${TARBALL}" \
-              --prerelease \
-              --title "Minions Assembler ${BETA_VERSION} (beta)" \
+            gh release create "${tag}" "${TARBALL}" "${flags[@]}" \
+              --title "${title}" \
               --notes "${notes}" \
               --target "${GITHUB_SHA}"
           fi
-          echo "- prerelease: \`${tag}\` with \`${TARBALL}\`" >> "${GITHUB_STEP_SUMMARY}"
+          echo "- release: \`${tag}\` with \`${TARBALL}\`" >> "${GITHUB_STEP_SUMMARY}"

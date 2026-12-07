@@ -40,7 +40,7 @@ minions-ai ui                             # cockpit + API, opens your browser
 minions-ai serve --port 3100              # headless cockpit + REST, Swagger docs on /docs
 ```
 
-`latest` currently follows the newest beta, so a plain install is already up to date; pin one build with `@1.0.1-beta.8`, or follow the channel explicitly with `@beta`. The global install adds the `minions-ai` command only.
+`latest` is the current stable release, so a plain install (or upgrade) is already up to date. Follow the beta channel with `@beta`, or pin one exact build with `@<version>`. The global install adds the `minions-ai` command only.
 
 ### Download a single-file executable
 
