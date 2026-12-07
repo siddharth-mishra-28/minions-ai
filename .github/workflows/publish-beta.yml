@@ -230,9 +230,9 @@ jobs:
         run: |
           set -euo pipefail
           tag="v${BETA_VERSION}"
+          title="minions-ai ${BETA_VERSION}"
           flags=(--prerelease=false)
           if [ "${DIST_TAG}" = "stable" ]; then
-            title="Minions Assembler ${BETA_VERSION}"
             notes="$(printf '%s\n' \
               "Release \`${BETA_VERSION}\`, cut from \`${GITHUB_SHA::7}\` on \`${GITHUB_REF_NAME}\`." \
               '' \
@@ -244,7 +244,6 @@ jobs:
               '' \
               'A plain install follows `latest`, so it resolves to this release.')"
           else
-            title="Minions Assembler ${BETA_VERSION} (beta)"
             flags=(--prerelease)
             notes="$(printf '%s\n' \
               "Beta build of \`${BETA_VERSION}\`, cut from \`${GITHUB_SHA::7}\` on \`${GITHUB_REF_NAME}\`." \
