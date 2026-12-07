@@ -230,7 +230,7 @@ jobs:
         run: |
           set -euo pipefail
           tag="v${BETA_VERSION}"
-          flags=()
+          flags=(--prerelease=false)
           if [ "${DIST_TAG}" = "stable" ]; then
             title="Minions Assembler ${BETA_VERSION}"
             notes="$(printf '%s\n' \
