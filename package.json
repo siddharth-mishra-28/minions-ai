@@ -1,6 +1,7 @@
 {
   "name": "@siddharthm28/minions-ai",
-  "version": "1.0.0",
+  "version": "1.1.0-beta.0",
+  "license": "AGPL-3.0-only",
   "description": "Minions-ai — a fully configurable software factory of custom AI agent teams. One self-contained executable per OS with a React cockpit, REST API, CLI and A2A, SQLite audit, live progress and self-improving memory.",
   "author": "Minions-ai contributors",
   "repository": {
@@ -13,7 +14,6 @@
   },
   "type": "module",
   "bin": {
-    "minions-ai": "./dist/cli.js",
     "minions-ai": "./dist/cli.js"
   },
   "scripts": {

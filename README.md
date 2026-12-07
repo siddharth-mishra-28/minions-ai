@@ -381,6 +381,12 @@ The binary is built from this repository with a reproducible pipeline that bundl
 
 Source setup, per-platform build commands, signing notes, the release workflow and the honest limits of bytecode hardening are in [`docs/EXECUTABLE.md`](docs/EXECUTABLE.md). The end-user CLI and API references are [`docs/CLI.md`](docs/CLI.md) and [`docs/API.md`](docs/API.md).
 
+## License
+
+Minions-ai is released under the **GNU Affero General Public License v3.0** (AGPL-3.0); the full text is in [`LICENSE`](LICENSE).
+
+The AGPL treats network use as distribution: if you run a modified Minions-ai as a service other people use, you have to offer them the source of your version too.
+
 ---
 
 <p align="center">Developed by <a href="https://www.linkedin.com/in/connect-2-siddharth/">Siddharth Mishra</a></p>

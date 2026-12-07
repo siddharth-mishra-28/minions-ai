@@ -199,6 +199,8 @@ jobs:
           notes="$(printf '%s\n' \
             "Beta build of \`${BETA_VERSION}\`, cut from \`${GITHUB_SHA::7}\` on \`${GITHUB_REF_NAME}\`." \
             '' \
+            'Minor improvements.' \
+            '' \
             '```bash' \
             "npm install -g @siddharthm28/minions-ai@${BETA_VERSION}" \
             '```' \
